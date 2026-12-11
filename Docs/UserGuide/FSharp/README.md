@@ -6,7 +6,7 @@ Use the `VesselStorage` NuGet package from an F# project targeting .NET 8, .NET 
 
 ```sh
 dotnet new console -lang F# -f net11.0 -o artifacts/VesselFSharpQuickstart
-dotnet add artifacts/VesselFSharpQuickstart/VesselFSharpQuickstart.fsproj package VesselStorage --version 0.0.1-alpha.1
+dotnet add artifacts/VesselFSharpQuickstart/VesselFSharpQuickstart.fsproj package VesselStorage --version 0.1.0-alpha
 cd artifacts/VesselFSharpQuickstart
 ```
 

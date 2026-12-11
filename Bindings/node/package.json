@@ -1,6 +1,6 @@
 {
   "name": "vessel-storage",
-  "version": "0.0.1-alpha.1",
+  "version": "0.1.0-alpha",
   "description": "Embedded object storage for Node.js",
   "license": "MIT",
   "repository": {
@@ -25,13 +25,13 @@
     "pack:local": "node scripts/pack.cjs"
   },
   "optionalDependencies": {
-    "@vessel-storage/win32-x64": "0.0.1-alpha.1",
-    "@vessel-storage/win32-arm64": "0.0.1-alpha.1",
-    "@vessel-storage/darwin-x64": "0.0.1-alpha.1",
-    "@vessel-storage/darwin-arm64": "0.0.1-alpha.1",
-    "@vessel-storage/linux-x64-glibc": "0.0.1-alpha.1",
-    "@vessel-storage/linux-arm64-glibc": "0.0.1-alpha.1",
-    "@vessel-storage/linux-x64-musl": "0.0.1-alpha.1",
-    "@vessel-storage/linux-arm64-musl": "0.0.1-alpha.1"
+    "@vessel-storage/win32-x64": "0.1.0-alpha",
+    "@vessel-storage/win32-arm64": "0.1.0-alpha",
+    "@vessel-storage/darwin-x64": "0.1.0-alpha",
+    "@vessel-storage/darwin-arm64": "0.1.0-alpha",
+    "@vessel-storage/linux-x64-glibc": "0.1.0-alpha",
+    "@vessel-storage/linux-arm64-glibc": "0.1.0-alpha",
+    "@vessel-storage/linux-x64-musl": "0.1.0-alpha",
+    "@vessel-storage/linux-arm64-musl": "0.1.0-alpha"
   }
 }

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vessel-storage"
-version = "0.0.1a1"
+version = "0.1.0a0"
 description = "Python bindings for the Vessel embedded object store"
 readme = "README.md"
 requires-python = ">=3.10"

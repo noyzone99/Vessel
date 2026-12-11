@@ -6,7 +6,7 @@ Install `VesselStorage` in a project targeting .NET 8, .NET 10 or .NET 11. For a
 
 ~~~sh
 dotnet new console -o artifacts/VesselQuickstart -f net11.0
-dotnet add artifacts/VesselQuickstart/VesselQuickstart.csproj package VesselStorage --version 0.0.1-alpha.1
+dotnet add artifacts/VesselQuickstart/VesselQuickstart.csproj package VesselStorage --version 0.1.0-alpha
 cd artifacts/VesselQuickstart
 ~~~
 

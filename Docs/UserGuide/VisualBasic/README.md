@@ -6,7 +6,7 @@ Use the `VesselStorage` NuGet package from a Visual Basic project targeting .NET
 
 ```sh
 dotnet new console -lang VB -f net11.0 -o artifacts/VesselVisualBasicQuickstart
-dotnet add artifacts/VesselVisualBasicQuickstart/VesselVisualBasicQuickstart.vbproj package VesselStorage --version 0.0.1-alpha.1
+dotnet add artifacts/VesselVisualBasicQuickstart/VesselVisualBasicQuickstart.vbproj package VesselStorage --version 0.1.0-alpha
 cd artifacts/VesselVisualBasicQuickstart
 ```
 

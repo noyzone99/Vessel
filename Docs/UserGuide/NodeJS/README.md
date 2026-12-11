@@ -7,7 +7,7 @@ Use Node.js 24 or later. Once a version is on npm, install it with `npm install 
 You can also download the two matching tarballs from GitHub Releases or build them from source. For example, run this command on Windows x64 with both tarballs in `artifacts/npm`. [GitHub Releases](https://github.com/noyzone99/Vessel/releases) · [Build the npm packages](../BuildFromSource.md#build-the-nodejs-packages)
 
 ```sh
-npm install ./artifacts/npm/vessel-storage-0.0.1-alpha.1.tgz ./artifacts/npm/vessel-storage-win32-x64-0.0.1-alpha.1.tgz
+npm install ./artifacts/npm/vessel-storage-0.1.0-alpha.tgz ./artifacts/npm/vessel-storage-win32-x64-0.1.0-alpha.tgz
 ```
 
 ## Write and read an object

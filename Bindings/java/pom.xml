@@ -5,7 +5,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>io.github.noyzone99</groupId>
   <artifactId>vessel-storage</artifactId>
-  <version>0.0.1-alpha.1</version>
+  <version>0.1.0-alpha</version>
   <name>Vessel Storage</name>
   <description>Java bindings for the Vessel embedded object store.</description>
   <url>https://github.com/noyzone99/Vessel</url>

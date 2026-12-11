@@ -5,12 +5,12 @@
 Use Python 3.10 or later. For a published alpha, install the wrapper from [PyPI](https://pypi.org/project/vessel-storage/).
 
 ~~~sh
-python -m pip install vessel-storage==0.0.1a1
+python -m pip install vessel-storage==0.1.0a0
 ~~~
 
 Each wheel includes the native library. When installing from PyPI, pip selects the wheel for the Python process's OS, architecture and, on Linux, its C library. See the [release platform matrix](../BuildFromSource.md#platforms-and-architectures).
 
-To install from [GitHub Releases](https://github.com/noyzone99/Vessel/releases), download the matching wheel. For Windows x64, run `python -m pip install ./vessel_storage-0.0.1a1-py3-none-win_amd64.whl`.
+To install from [GitHub Releases](https://github.com/noyzone99/Vessel/releases), download the matching wheel. For Windows x64, run `python -m pip install ./vessel_storage-0.1.0a0-py3-none-win_amd64.whl`.
 
 To develop from a checkout, install with `python -m pip install ./Bindings/python` and use `library_path` or `VESSEL_LIBRARY_PATH` to select a [native library built from source](../BuildFromSource.md#build-the-shared-library). These settings can also override the bundled library.
 

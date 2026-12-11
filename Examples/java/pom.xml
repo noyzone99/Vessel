@@ -9,7 +9,7 @@
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>25</maven.compiler.release>
-    <vessel.version>0.0.1-alpha.1</vessel.version>
+    <vessel.version>0.1.0-alpha</vessel.version>
   </properties>
   <dependencies>
     <dependency>

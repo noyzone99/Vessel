@@ -62,7 +62,7 @@ int main(void)
 On Windows, open a Developer PowerShell for the target architecture. Set `$publish` to the extracted archive directory. When building from source, point `$import` at `vessel.lib` in the sibling `native/` directory.
 
 ~~~powershell
-$publish = 'C:\path\to\vessel-native-dynamic-windows-x64-0.0.1-alpha.1'
+$publish = 'C:\path\to\vessel-native-dynamic-windows-x64-0.1.0-alpha'
 $import = Join-Path $publish 'vessel.lib'
 cl.exe /nologo /std:c11 "/I$publish" hello.c $import /Fe:hello.exe
 $env:PATH = "$publish;$env:PATH"
@@ -84,7 +84,7 @@ Choose a `vessel-native-static-<platform>-<arch>-<version>.zip` archive. It cont
 On Windows x64, run this in an x64 Developer PowerShell.
 
 ~~~powershell
-$package = 'C:\path\to\vessel-native-static-windows-x64-0.0.1-alpha.1'
+$package = 'C:\path\to\vessel-native-static-windows-x64-0.1.0-alpha'
 $archive = Join-Path $package 'vessel_static.lib'
 $options = Join-Path $package 'vessel-link.rsp'
 cl.exe /nologo /c /MT /std:c11 "/I$package" hello.c /Fo:hello.obj
@@ -95,7 +95,7 @@ link.exe /nologo /OUT:hello.exe hello.obj $archive "@$options"
 On Linux glibc x64, use Clang and GNU binutils.
 
 ~~~sh
-package=/absolute/path/to/vessel-native-static-linux-glibc-x64-0.0.1-alpha.1
+package=/absolute/path/to/vessel-native-static-linux-glibc-x64-0.1.0-alpha
 clang -std=c11 -I "$package" hello.c "$package/libvessel.a" "@$package/vessel-link.rsp" -o hello
 ./hello
 ~~~

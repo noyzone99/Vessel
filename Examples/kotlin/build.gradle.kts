@@ -12,7 +12,7 @@ repositories {
     mavenCentral()
 }
 
-val vesselVersion = providers.gradleProperty("vesselVersion").getOrElse("0.0.1-alpha.1")
+val vesselVersion = providers.gradleProperty("vesselVersion").getOrElse("0.1.0-alpha")
 
 dependencies {
     implementation("io.github.noyzone99:vessel-storage:$vesselVersion")

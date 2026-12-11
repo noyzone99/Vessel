@@ -8,7 +8,7 @@ Use these coordinates for a published version or [build and install the JAR loca
 
 ```kotlin
 repositories { mavenCentral() }
-dependencies { implementation("io.github.noyzone99:vessel-storage:0.0.1-alpha.1") }
+dependencies { implementation("io.github.noyzone99:vessel-storage:0.1.0-alpha") }
 ```
 
 Pass `--enable-native-access=ALL-UNNAMED` to the application JVM when using the classpath. The example configures it for Gradle's `run` task. See the [Java setup guide](../Java/README.md#setup) for module-path use and overriding the native library.

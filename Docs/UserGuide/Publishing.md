@@ -4,7 +4,7 @@
 
 ## GitHub setup
 
-1. Merge both workflow files into `dev` and wait for **Validate Vessel** to pass.
+1. Merge both workflow files into `main` and wait for **Validate Vessel** to pass.
 2. In `noyzone99/Vessel`, go to **Settings → Environments**. Create or update `pypi`, `nuget`, `maven-central` and `npm` as you configure their registries. Under **Deployment branches and tags**, use **Selected branches and tags** and add a rule of type **Tag** with the pattern `v*`. [GitHub environment settings](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
 3. Configure the registries before pushing the tag. Set the Maven and npm enable switches under **Settings → Secrets and variables → Actions → Variables** when the respective registry is ready.
 
@@ -12,14 +12,14 @@
 
 1. Sign in to PyPI. For a new `vessel-storage` project, open **Your account → Publishing** and add a pending **GitHub Actions** publisher. If you already own the project, open **Manage → Publishing** for the project and add a publisher there.
 2. Enter `vessel-storage` as the PyPI project name when prompted, `noyzone99` as the owner, `Vessel` as the repository, `publish.yml` as the workflow and `pypi` as the environment. Save the publisher. Update any existing publisher configured with `validate.yml` to use the new filename.
-3. After the tag run, check the project on PyPI for the eight wheels. For the first alpha, PyPI displays version `0.0.1a1`. [Pending publishers](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) · [Existing projects](https://docs.pypi.org/trusted-publishers/adding-a-publisher/)
+3. After the tag run, check the project on PyPI for the eight wheels. For the first alpha, PyPI displays version `0.1.0a0`. [Pending publishers](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) · [Existing projects](https://docs.pypi.org/trusted-publishers/adding-a-publisher/)
 
 ## NuGet.org
 
 1. Sign in to NuGet.org and open **Trusted Publishing** from the account menu. Add a GitHub Actions policy under the user or organization that will own `VesselStorage`.
 2. Enter repository owner `noyzone99`, repository `Vessel`, workflow file `publish.yml` and environment `nuget`. Set the package glob to `VesselStorage` and allow publishing new packages and new versions. The first upload creates the package ID if it is available.
 3. In the GitHub environment `nuget`, add `NUGET_USER` as an environment secret with your NuGet.org profile username. The job exchanges its GitHub identity for a temporary API key.
-4. After the tag run, check the `VesselStorage` package page for version `0.0.1-alpha.1`, including the prerelease versions. [NuGet Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)
+4. After the tag run, check the `VesselStorage` package page for version `0.1.0-alpha`, including the prerelease versions. [NuGet Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)
 
 ## Maven Central
 
@@ -34,11 +34,11 @@
 2. If the packages are new, leave `NPM_ENABLED` unset for the first tag. Download the nine `.tgz` assets from the GitHub Release. Sign in locally with `npm login`. For the first alpha, run the following PowerShell commands in the directory containing the tarballs. Publish all eight platform packages before the main package. If a partial attempt succeeds, rerun `npm publish` for the remaining tarballs. [Publishing a public package](https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages/)
 
    ```powershell
-   Get-ChildItem 'vessel-storage-*-0.0.1-alpha.1.tgz' | ForEach-Object {
+   Get-ChildItem 'vessel-storage-*-0.1.0-alpha.tgz' | ForEach-Object {
        npm publish $_.FullName --access public --tag next
        if ($LASTEXITCODE -ne 0) { throw "Publish failed for $($_.Name)" }
    }
-   npm publish ./vessel-storage-0.0.1-alpha.1.tgz --access public --tag next
+   npm publish ./vessel-storage-0.1.0-alpha.tgz --access public --tag next
    ```
 
 3. When the packages exist, open **Settings → Trusted publishing** for each of the nine packages on npmjs.com. Select **GitHub Actions**, enter `noyzone99`, `Vessel`, `publish.yml` and `npm`, and enable **Allow npm publish**. Set up the publisher when the next unpublished version is ready to tag. npm requires its first successful trusted publish within two days. [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
@@ -46,13 +46,13 @@
 
 ## Push the first tag
 
-Verify that all configured versions match and the validation run passed on `dev`. For a first release at `0.0.1-alpha.1`, run the following commands after merging the workflow changes.
+Verify that all configured versions match and the validation run passed on `main`. For a first release at `0.1.0-alpha`, run the following commands after merging the workflow changes.
 
 ```sh
-git switch dev
+git switch main
 git pull --ff-only
-git tag -a v0.0.1-alpha.1 -m "Vessel Storage 0.0.1-alpha.1"
-git push origin refs/tags/v0.0.1-alpha.1
+git tag -a v0.1.0-alpha -m "Vessel Storage 0.1.0-alpha"
+git push origin refs/tags/v0.1.0-alpha
 ```
 
 Open **Actions → Publish Vessel** and check the run for the tag. The GitHub Release includes native archives for C, the NuGet package, Python wheels, the Java JAR with its POM, sources and Javadoc, and the npm tarballs. C++ and Rust bindings are distributed as source in the tagged tree. The Go binding is a source module under `Bindings/go`.
