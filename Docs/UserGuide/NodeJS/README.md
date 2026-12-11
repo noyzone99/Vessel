@@ -2,13 +2,13 @@
 
 ## Setup
 
-Use Node.js 24 or later. [Build the main and platform npm packages](../BuildFromSource.md#build-the-nodejs-packages), then install the two generated tarballs in your application. For example, from the repository root on Windows x64:
+Use Node.js 24 or later. Once a version is on npm, install it with `npm install vessel-storage` for the latest stable version or `npm install vessel-storage@next` for a prerelease. npm resolves the platform package through optional dependencies. Keep optional dependencies enabled.
+
+You can also download the two matching tarballs from GitHub Releases or build them from source. For example, run this command on Windows x64 with both tarballs in `artifacts/npm`. [GitHub Releases](https://github.com/noyzone99/Vessel/releases) · [Build the npm packages](../BuildFromSource.md#build-the-nodejs-packages)
 
 ```sh
 npm install ./artifacts/npm/vessel-storage-0.0.1-alpha.1.tgz ./artifacts/npm/vessel-storage-win32-x64-0.0.1-alpha.1.tgz
 ```
-
-After registry publication, `npm install vessel-storage` will resolve the platform package through optional dependencies. Keep optional dependencies enabled.
 
 ## Write and read an object
 

@@ -1,6 +1,7 @@
-"""Turn the CI's tested native artifacts into flat archives for a tagged release."""
+"""Stage the CI's tested native, Python and npm artifacts for a tagged release."""
 
 import argparse
+import json
 import shutil
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -32,6 +33,18 @@ def main() -> None:
             if f"vessel/_lib/{library_name(rid)}" not in archive.namelist():
                 parser.error(f"{wheel.name} is missing {library_name(rid)}")
         shutil.copy2(wheel, args.release / wheel.name)
+
+    shutil.copy2(
+        args.artifacts / f"vessel-npm-linux-glibc-x64-{args.version}" / f"vessel-storage-{args.version}.tgz",
+        args.release,
+    )
+    node_manifest = Path(__file__).resolve().parents[2] / "Bindings/node/package.json"
+    for package in json.loads(node_manifest.read_text(encoding="utf-8"))["optionalDependencies"]:
+        filename = f"{package.removeprefix('@').replace('/', '-')}-{args.version}.tgz"
+        tarballs = list(args.artifacts.glob(f"vessel-npm-*-{args.version}/{filename}"))
+        if len(tarballs) != 1:
+            parser.error(f"Expected one tested npm tarball for {package}, found {len(tarballs)}")
+        shutil.copy2(tarballs[0], args.release / filename)
 
     dynamic_files = {
         "windows": ("vessel.dll", "vessel.lib"),

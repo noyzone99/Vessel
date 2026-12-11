@@ -24,7 +24,7 @@ Vessel is designed to keep memory use predictable while streaming large objects 
 - [C++](Docs/UserGuide/Cpp/README.md), [Rust](Docs/UserGuide/Rust/README.md) and [Go](Docs/UserGuide/Go/README.md) use source bindings linked to the native library.
 - [F#](Docs/UserGuide/FSharp/README.md) and [Visual Basic](Docs/UserGuide/VisualBasic/README.md) use the same NuGet package as C#. [Kotlin/JVM](Docs/UserGuide/Kotlin/README.md) uses the same JAR as Java.
 
-For published versions, find the native C archives, NuGet package, Python wheels and Java JARs in [GitHub Releases](https://github.com/noyzone99/Vessel/releases). The [user guide](Docs/UserGuide/README.md) links to the package registries.
+Find native C archives, NuGet packages, Python wheels, Java artifacts and npm tarballs for published tags on GitHub. See the user guide for installation by language. [GitHub Releases](https://github.com/noyzone99/Vessel/releases) · [User guide](Docs/UserGuide/README.md)
 
 With the required SDK installed, try the [C# example](Examples/Vessel.Examples.ConsoleApp/) from the repository root.
 

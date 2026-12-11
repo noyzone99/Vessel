@@ -1,0 +1,229 @@
+name: Publish Vessel
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.ref_type == 'tag' && !github.event.deleted
+    uses: ./.github/workflows/validate.yml
+
+  package-release:
+    needs: validate
+    runs-on: ubuntu-24.04
+    env:
+      VESSEL_VERSION: ${{ needs.validate.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: vessel-*
+          path: artifacts/ci
+      - name: Build and check release packages
+        shell: bash
+        run: |
+          mkdir -p artifacts/release
+          cp "artifacts/ci/vessel-nuget-$VESSEL_VERSION/VesselStorage.$VESSEL_VERSION.nupkg" artifacts/release/
+          cp "artifacts/ci/vessel-java-$VESSEL_VERSION/"* artifacts/release/
+          python -m pip install packaging
+          python .github/scripts/package-native-release.py artifacts/ci artifacts/release "$VESSEL_VERSION"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: vessel-release-${{ needs.validate.outputs.version }}
+          path: artifacts/release/
+          if-no-files-found: error
+          overwrite: true
+
+  github-release:
+    needs: [validate, package-release]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: vessel-release-${{ needs.validate.outputs.version }}
+          path: artifacts/release
+      - name: Publish the GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if release=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft,assets); then
+            if ! jq -e '.isDraft == false' <<< "$release" >/dev/null; then
+              echo "The existing release for $GITHUB_REF_NAME is a draft." >&2
+              exit 1
+            fi
+            names=$(jq -r '.assets[].name' <<< "$release")
+            for asset in artifacts/release/*; do
+              if ! grep -Fxq -- "${asset##*/}" <<< "$names"; then
+                echo "The existing release is missing ${asset##*/}." >&2
+                exit 1
+              fi
+            done
+            exit 0
+          fi
+          options=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then options+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" artifacts/release/* \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes "${options[@]}"
+
+  publish-nuget:
+    needs: github-release
+    runs-on: ubuntu-24.04
+    environment: nuget
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - name: Download the released NuGet package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern '*.nupkg' --dir artifacts/nuget
+      - uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - name: Publish VesselStorage to NuGet.org
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push artifacts/nuget/*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+  publish-pypi:
+    needs: github-release
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Download the released Python wheels
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern '*.whl' --dir dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
+
+  publish-maven-central:
+    if: vars.MAVEN_CENTRAL_ENABLED == 'true'
+    needs: [validate, github-release]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: maven-central
+    env:
+      VESSEL_VERSION: ${{ needs.validate.outputs.version }}
+    steps:
+      - name: Download the released Maven artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --dir artifacts/java-package \
+            --pattern "vessel-storage-$VESSEL_VERSION*.jar" --pattern "vessel-storage-$VESSEL_VERSION.pom"
+      - name: Sign and publish the tested Maven artifacts
+        shell: bash
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          CENTRAL_GPG_PRIVATE_KEY: ${{ secrets.CENTRAL_GPG_PRIVATE_KEY }}
+          CENTRAL_GPG_PASSPHRASE: ${{ secrets.CENTRAL_GPG_PASSPHRASE }}
+        run: |
+          : "${CENTRAL_USERNAME:?}" "${CENTRAL_PASSWORD:?}" "${CENTRAL_GPG_PRIVATE_KEY:?}" "${CENTRAL_GPG_PASSPHRASE:?}"
+          path="io/github/noyzone99/vessel-storage/$VESSEL_VERSION"
+          base="vessel-storage-$VESSEL_VERSION"
+          code=$(curl --silent --show-error --head --output /dev/null --write-out '%{http_code}' \
+            "https://repo.maven.apache.org/maven2/$path/$base.pom")
+          case "$code" in
+            200) echo "$base is already on Maven Central."; exit 0 ;;
+            404) ;;
+            *) echo "Maven Central availability check returned HTTP $code." >&2; exit 1 ;;
+          esac
+
+          export GNUPGHOME
+          GNUPGHOME=$(mktemp -d)
+          printf '%s\n' "$CENTRAL_GPG_PRIVATE_KEY" | gpg --batch --import
+          mkdir -p "artifacts/central/$path"
+          for file in "$base.jar" "$base-sources.jar" "$base-javadoc.jar" "$base.pom"; do
+            cp "artifacts/java-package/$file" "artifacts/central/$path/"
+            asset="artifacts/central/$path/$file"
+            printf '%s\n' "$CENTRAL_GPG_PASSPHRASE" | gpg --batch --pinentry-mode loopback \
+              --passphrase-fd 0 --armor --detach-sign "$asset"
+            md5sum "$asset" | cut -d ' ' -f1 > "$asset.md5"
+            sha1sum "$asset" | cut -d ' ' -f1 > "$asset.sha1"
+          done
+          (cd artifacts/central && zip -rq ../central.zip io)
+          token=$(printf '%s:%s' "$CENTRAL_USERNAME" "$CENTRAL_PASSWORD" | base64 -w0)
+          echo "::add-mask::$token"
+          portal=https://central.sonatype.com/api/v1/publisher
+          deployment=$(curl --fail-with-body --silent --show-error --header "Authorization: Bearer $token" \
+            --form bundle=@artifacts/central.zip "$portal/upload?name=$base&publishingType=AUTOMATIC")
+          echo "Central Portal deployment: $deployment"
+          while true; do
+            status=$(curl --fail-with-body --silent --show-error --request POST \
+              --header "Authorization: Bearer $token" "$portal/status?id=$deployment")
+            state=$(jq -er '.deploymentState' <<< "$status")
+            case "$state" in
+              PUBLISHED) echo "$base was published."; break ;;
+              PENDING|VALIDATING|VALIDATED|PUBLISHING) sleep 15 ;;
+              *) jq . <<< "$status" >&2; exit 1 ;;
+            esac
+          done
+
+  publish-npm:
+    if: vars.NPM_ENABLED == 'true'
+    needs: [validate, github-release]
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      VESSEL_VERSION: ${{ needs.validate.outputs.version }}
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Download the released npm tarballs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern '*.tgz' --dir artifacts/release
+      - name: Publish the tested npm packages
+        shell: bash
+        run: |
+          dist_tag=latest
+          if [[ "$VESSEL_VERSION" == *-* ]]; then dist_tag=next; fi
+
+          publish() {
+            local tarball=$1 package metadata
+            package=$(tar -xOf "$tarball" package/package.json | jq -er '.name')
+            metadata=$(curl --fail-with-body --silent --show-error --retry 3 \
+              --header 'Accept: application/vnd.npm.install-v1+json' "https://registry.npmjs.org/${package/\//%2F}")
+            if jq -e --arg version "$VESSEL_VERSION" '.versions | has($version)' <<< "$metadata" >/dev/null; then
+              echo "$package@$VESSEL_VERSION is already on npm."
+              return
+            fi
+            npm publish "$tarball" --access public --tag "$dist_tag"
+          }
+
+          for tarball in artifacts/release/vessel-storage-*-"$VESSEL_VERSION".tgz; do
+            publish "$tarball"
+          done
+          publish "artifacts/release/vessel-storage-$VESSEL_VERSION.tgz"
